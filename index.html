@@ -1,0 +1,82 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Tạo Link Shopee + Link Chính</title>
+<style>
+    body { font-family: Arial, sans-serif; padding: 20px; background: #f7f7f7; }
+    h1 { color: #ff6600; }
+    input, button { padding: 10px; margin: 5px 0; width: 100%; font-size: 16px; }
+    button { background: #ff6600; color: #fff; border: none; cursor: pointer; }
+    button:hover { background: #e65500; }
+    .output { margin-top: 20px; padding: 10px; background: #fff; border-radius: 5px; }
+</style>
+</head>
+<body>
+
+<h1>Tool Tạo Link Shopee + Link Chính (Reset mỗi 7 ngày)</h1>
+<label>Nhập link Shopee:</label>
+<input type="text" id="shopee" placeholder="https://shopee.vn/...">
+
+<label>Nhập link chính:</label>
+<input type="text" id="mainlink" placeholder="https://...">
+
+<button onclick="generateLink()">Tạo Link</button>
+
+<div class="output" id="result"></div>
+
+<script>
+function getWeekCode() {
+    let now = new Date();
+    let startOfYear = new Date(now.getFullYear(), 0, 1);
+    let days = Math.floor((now - startOfYear) / (24 * 60 * 60 * 1000));
+    let week = Math.ceil((days + startOfYear.getDay() + 1) / 7);
+    return now.getFullYear() + '-W' + week;
+}
+
+function generateLink() {
+    let shopee = document.getElementById("shopee").value.trim();
+    let mainlink = document.getElementById("mainlink").value.trim();
+
+    if (!shopee || !mainlink) {
+        alert("Vui lòng nhập đủ cả 2 link!");
+        return;
+    }
+
+    let weekCode = getWeekCode();
+    let finalLink = window.location.origin + window.location.pathname + 
+        "?s=" + encodeURIComponent(shopee) + 
+        "&m=" + encodeURIComponent(mainlink) + 
+        "&w=" + encodeURIComponent(weekCode);
+
+    document.getElementById("result").innerHTML = 
+        `<p><strong>Link mới của bạn:</strong></p>
+         <p><a href="${finalLink}" target="_blank">${finalLink}</a></p>`;
+}
+
+// Nếu ai truy cập link có ?s=... thì thực hiện redirect
+(function(){
+    let url = new URL(window.location.href);
+    let s = url.searchParams.get("s");
+    let m = url.searchParams.get("m");
+    let w = url.searchParams.get("w");
+
+    if (s && m && w) {
+        let currentWeek = getWeekCode();
+        if (w === currentWeek) {
+            // Lần đầu bấm → mở Shopee rồi chuyển
+            if (!sessionStorage.getItem("clickedOnce")) {
+                sessionStorage.setItem("clickedOnce", "true");
+                window.location.href = s;
+            } else {
+                window.location.href = m;
+            }
+        } else {
+            document.body.innerHTML = "<h2>Link này đã hết hạn (quá 7 ngày)</h2>";
+        }
+    }
+})();
+</script>
+
+</body>
+</html>
